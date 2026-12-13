@@ -23,6 +23,25 @@ jobs:
           path: .toolchain
           key: toolchain-${{ runner.os }}-${{ hashFiles('scripts/android-apk.sh') }}
 
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.NOTAVOZ_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.NOTAVOZ_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.NOTAVOZ_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.NOTAVOZ_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "Missing secret NOTAVOZ_KEYSTORE_BASE64." >&2
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/notavoz-signing.jks
+          {
+            echo "storeFile=notavoz-signing.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=${KEY_ALIAS:-notavoz}"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/keystore.properties
+
       - name: Build debug APK
         run: bash scripts/android-apk.sh
 

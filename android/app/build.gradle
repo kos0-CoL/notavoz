@@ -12,6 +12,11 @@ def keystorePropertiesFile = rootProject.file('keystore.properties')
 def keystoreProperties = new Properties()
 if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+} else {
+    throw new GradleException(
+        'Missing android/keystore.properties. Add the NotaVoz signing key there ' +
+        'or set the NOTAVOZ_KEYSTORE_BASE64 and password GitHub secrets.'
+    )
 }
 
 android {
