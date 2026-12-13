@@ -26,8 +26,10 @@ public class MainActivity extends BridgeActivity implements RecognitionListener 
 
     private static final int AUDIO_REQUEST = 4701;
     private static final int SPEECH_AUDIO_REQUEST = 4702;
+    private static final int EXPORT_REQUEST = 4703;
 
     private PermissionRequest pendingAudioRequest;
+    private String pendingExportContent;
     private String pendingSpeechLanguage;
     private String allowedOrigin;
     private String speechLanguage = "es-ES";
@@ -102,7 +104,29 @@ public class MainActivity extends BridgeActivity implements RecognitionListener 
             return microphoneGranted();
         }
 
-        /** The setup page tells the phone which server the user chose. */
+        /** Saves a backup file. The user picks the folder in the Android file picker. */
+        @JavascriptInterface
+        public void exportFile(final String fileName, final String content, final String mime) {
+            runOnUiThread(() -> {
+                if (!pageAllowed()) {
+                    emitTo("__notavozExport", "export", null, "origin");
+                    return;
+                }
+                pendingExportContent = content;
+                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType(mime == null || mime.isEmpty() ? "application/json" : mime);
+                intent.putExtra(Intent.EXTRA_TITLE, fileName == null ? "notavoz.json" : fileName);
+                try {
+                    startActivityForResult(intent, EXPORT_REQUEST);
+                } catch (Exception exception) {
+                    pendingExportContent = null;
+                    emitTo("__notavozExport", "export", null, "failed");
+                }
+            });
+        }
+
+        /** The old setup page used this to trust a server address. */
         @JavascriptInterface
         public void setServer(final String url) {
             runOnUiThread(() -> {
@@ -264,13 +288,17 @@ public class MainActivity extends BridgeActivity implements RecognitionListener 
     /* -------------------------------- helpers ------------------------------- */
 
     private void emit(String type, String text, String code) {
+        emitTo("__notavozSpeech", type, text, code);
+    }
+
+    private void emitTo(String target, String type, String text, String code) {
         try {
             JSONObject payload = new JSONObject();
             payload.put("type", type);
             if (text != null) payload.put("text", text);
             if (code != null) payload.put("code", code);
             String script =
-                "window.__notavozSpeech && window.__notavozSpeech(" +
+                "window." + target + " && window." + target + "(" +
                 payload.toString() +
                 ");";
             runOnUiThread(() -> bridge.getWebView().evaluateJavascript(script, null));
@@ -349,6 +377,33 @@ public class MainActivity extends BridgeActivity implements RecognitionListener 
     private int effectivePort(Uri uri) {
         if (uri.getPort() != -1) return uri.getPort();
         return "https".equals(uri.getScheme()) ? 443 : 80;
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == EXPORT_REQUEST) {
+            String content = pendingExportContent;
+            pendingExportContent = null;
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                boolean saved = writeText(data.getData(), content);
+                emitTo("__notavozExport", "export", null, saved ? "ok" : "failed");
+            } else {
+                emitTo("__notavozExport", "export", null, "cancel");
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    private boolean writeText(Uri uri, String content) {
+        try (java.io.OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
+            if (out == null) return false;
+            out.write((content == null ? "" : content).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            out.flush();
+            return true;
+        } catch (Exception exception) {
+            return false;
+        }
     }
 
     @Override

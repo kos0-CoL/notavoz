@@ -8,146 +8,1519 @@
     <style>
       :root {
         color-scheme: dark;
-        --ink: #07080a;
-        --card: #101318;
-        --line: #212731;
-        --text: #edf0f4;
-        --muted: #8d97a8;
+        --ink-950: #07080a;
+        --ink-900: #0b0d11;
+        --ink-850: #101318;
+        --ink-800: #141821;
+        --ink-700: #212731;
+        --ink-600: #2b3340;
+        --paper: #edf0f4;
+        --mist-300: #b3bcc9;
+        --mist-400: #8d97a8;
+        --mist-500: #6b7484;
         --accent: #c8f76d;
+        --accent-dim: #a8d94d;
+        --red: #f87171;
+        --amber: #fbbf24;
       }
       * { box-sizing: border-box; }
+      html, body { height: 100%; }
       body {
         margin: 0;
-        min-height: 100vh;
-        background: var(--ink);
-        color: var(--text);
+        background: var(--ink-950);
+        color: var(--paper);
         font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 24px;
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
       }
-      main { width: 100%; max-width: 360px; }
-      .mark {
+      button, input, textarea, select { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      button:disabled { cursor: not-allowed; opacity: .45; }
+      .hidden { display: none !important; }
+
+      .header {
+        height: 56px;
         display: flex;
         align-items: center;
-        gap: 10px;
-        font-weight: 600;
-        margin-bottom: 32px;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 14px;
+        border-bottom: 1px solid var(--ink-700);
+        background: rgba(10, 12, 16, .92);
+        position: relative;
+        z-index: 50;
       }
-      .mark span {
-        display: flex;
-        width: 34px;
-        height: 34px;
-        align-items: center;
-        justify-content: center;
+      .header-left, .header-right { display: flex; align-items: center; gap: 8px; }
+      .brand { display: flex; align-items: center; gap: 9px; font-weight: 600; letter-spacing: -.01em; }
+      .logo {
+        width: 30px; height: 30px; border-radius: 8px;
+        background: var(--accent); color: var(--ink-950);
+        display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      }
+      .logo svg { width: 18px; height: 18px; }
+      .layout { display: flex; height: calc(100dvh - 56px); min-height: 0; }
+      .overlay {
+        display: none; position: fixed; inset: 56px 0 0 0;
+        background: rgba(0, 0, 0, .62); z-index: 35;
+      }
+      .overlay.open { display: block; }
+
+      .sidebar {
+        width: 320px; flex-shrink: 0; min-height: 0;
+        border-right: 1px solid var(--ink-700);
+        background: var(--ink-900);
+        display: flex; flex-direction: column;
+      }
+      .sidebar-top { padding: 12px; border-bottom: 1px solid var(--ink-700); }
+      .btn {
+        border: 1px solid var(--ink-700);
+        background: var(--ink-850);
+        color: var(--paper);
         border-radius: 9px;
-        background: var(--accent);
-        color: var(--ink);
+        padding: 8px 12px;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        transition: border-color .15s, background .15s, color .15s;
       }
-      .mark svg { width: 20px; height: 20px; }
-      h1 { font-size: 24px; margin: 0 0 8px; letter-spacing: -0.02em; }
-      p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0 0 20px; }
-      label {
-        display: block;
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.16em;
-        color: var(--muted);
-        margin-bottom: 6px;
-      }
-      input {
+      .btn:hover { border-color: var(--ink-600); }
+      .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--ink-950); font-weight: 600; }
+      .btn.primary:hover { background: var(--accent-dim); }
+      .btn.ghost { background: transparent; }
+      .btn.danger:hover { border-color: rgba(248, 113, 113, .45); color: #fca5a5; }
+      .btn.icon { padding: 8px; }
+      .btn.wide { width: 100%; }
+      .field {
         width: 100%;
-        border: 1px solid var(--line);
-        background: var(--card);
-        color: var(--text);
-        border-radius: 10px;
-        padding: 12px;
-        font-size: 15px;
+        background: var(--ink-950);
+        border: 1px solid var(--ink-700);
+        border-radius: 9px;
+        padding: 10px 12px;
+        font-size: 13px;
         outline: none;
       }
-      input:focus { border-color: rgba(200, 247, 109, 0.6); }
-      button {
-        width: 100%;
-        margin-top: 16px;
-        border: 0;
-        border-radius: 10px;
-        background: var(--accent);
-        color: var(--ink);
-        font-size: 15px;
-        font-weight: 600;
-        padding: 13px;
+      .field:focus { border-color: rgba(200, 247, 109, .5); }
+      .field::placeholder { color: var(--mist-500); }
+      textarea.field { resize: vertical; min-height: 64px; }
+      .search { margin-top: 10px; }
+      .note-list { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; }
+      .note-item {
+        display: block; width: 100%; text-align: left;
+        background: transparent; border: 0; border-radius: 10px;
+        padding: 10px 12px; margin-bottom: 4px; color: var(--paper);
       }
-      .error { color: #fca5a5; font-size: 13px; margin-top: 10px; min-height: 18px; }
-      .hint { color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 22px; }
+      .note-item:hover, .note-item.active { background: var(--ink-800); }
+      .note-item.active { box-shadow: inset 0 0 0 1px rgba(200, 247, 109, .25); }
+      .note-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+      .note-title { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .note-date { flex-shrink: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: var(--mist-500); }
+      .note-snippet {
+        margin: 3px 0 0; font-size: 12px; color: var(--mist-500); line-height: 1.45;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      .note-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+      .tag { border-radius: 4px; background: var(--ink-700); padding: 2px 6px; font-size: 10px; color: var(--mist-300); }
+      .tag.voice { background: rgba(200, 247, 109, .1); color: var(--accent); text-transform: uppercase; letter-spacing: .08em; }
+      .empty-list { padding: 26px 14px; text-align: center; font-size: 12px; line-height: 1.6; color: var(--mist-500); }
+      .sidebar-foot { border-top: 1px solid var(--ink-700); padding: 10px 14px; font-size: 11px; color: var(--mist-500); }
+
+      .main { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; }
+      .editor { width: 100%; max-width: 1080px; margin: 0 auto; padding: 20px 16px 64px; }
+      .empty-state { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+      .empty-state .eyebrow, .eyebrow { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .24em; color: var(--accent); }
+      .empty-state h2 { margin: 14px 0 8px; font-size: 28px; letter-spacing: -.02em; }
+      .empty-state p { max-width: 420px; margin: 0; font-size: 13px; line-height: 1.6; color: var(--mist-400); }
+      .empty-state .btn { margin-top: 20px; }
+
+      .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 11px; color: var(--mist-500); }
+      .meta .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .14em; }
+      .title-input {
+        width: 100%; margin-top: 8px; padding: 0;
+        background: transparent; border: 0; outline: none;
+        font-size: 26px; font-weight: 600; letter-spacing: -.02em;
+      }
+      .title-input::placeholder { color: var(--mist-500); }
+      .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-top: 1px solid var(--ink-800); border-bottom: 1px solid var(--ink-800); padding: 10px 0; margin-top: 14px; }
+      .toolbar .spacer { flex: 1; }
+      .dictate { background: var(--accent); border-color: var(--accent); color: var(--ink-950); font-weight: 600; }
+      .dictate:hover { background: var(--accent-dim); }
+      .dictate.recording { background: rgba(248, 113, 113, .15); border-color: rgba(248, 113, 113, .45); color: #fca5a5; }
+      .rec-dot { width: 9px; height: 9px; border-radius: 2px; background: var(--red); }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+      .recording-pulse { animation: pulse 1.2s ease-in-out infinite; }
+      .banner { margin-top: 12px; border: 1px solid transparent; border-radius: 9px; padding: 9px 11px; font-size: 12px; line-height: 1.55; }
+      .banner.warn { background: rgba(251, 191, 36, .06); border-color: rgba(251, 191, 36, .25); color: #fde68a; }
+      .banner.error { background: rgba(248, 113, 113, .08); border-color: rgba(248, 113, 113, .3); color: #fca5a5; }
+      .banner.ok { background: rgba(200, 247, 109, .06); border-color: rgba(200, 247, 109, .25); color: var(--accent); }
+      .banner a, .banner button.link { color: inherit; text-decoration: underline; background: none; border: 0; padding: 0; font: inherit; }
+      .content-input {
+        width: 100%; min-height: 42vh; margin-top: 14px; padding: 0;
+        background: transparent; border: 0; outline: none; resize: none;
+        font-size: 15px; line-height: 1.75; color: rgba(237, 240, 244, .95);
+      }
+      .content-input::placeholder { color: var(--mist-500); }
+      .listening { margin-top: 10px; display: flex; align-items: center; gap: 7px; font-size: 12px; color: #fca5a5; }
+      .listening .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); animation: pulse 1.2s infinite; }
+      .cards { margin-top: 22px; }
+      .card { border: 1px solid var(--ink-700); background: var(--ink-900); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+      .card h3 { margin: 0; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .16em; color: var(--mist-400); }
+      .card p { margin: 10px 0 0; font-size: 13px; line-height: 1.65; color: var(--mist-300); }
+      .card ul { margin: 10px 0 0; padding: 0; list-style: none; }
+      .card li { display: flex; gap: 8px; font-size: 13px; line-height: 1.6; color: var(--mist-300); margin-top: 6px; }
+      .card li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin-top: 8px; flex-shrink: 0; }
+      .card.tasks li::before { content: "□"; width: auto; height: auto; border-radius: 0; background: none; color: var(--accent); margin-top: 0; }
+      .card .model { margin-top: 9px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: var(--mist-500); }
+      .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+      .tags span { border: 1px solid var(--ink-700); border-radius: 6px; padding: 4px 7px; font-size: 11px; color: var(--mist-300); }
+
+      .modal { position: fixed; inset: 0; z-index: 100; display: none; align-items: flex-start; justify-content: center; padding: 18px; overflow-y: auto; background: rgba(0, 0, 0, .72); }
+      .modal.open { display: flex; }
+      .modal-card { width: 100%; max-width: 560px; margin-top: 12px; border: 1px solid var(--ink-700); border-radius: 14px; background: var(--ink-900); padding: 20px; }
+      .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+      .modal-card h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+      .modal-card .hint { margin: 4px 0 0; font-size: 12px; line-height: 1.55; color: var(--mist-400); }
+      .form-row { margin-top: 13px; }
+      .form-row label { display: block; margin-bottom: 6px; font-size: 10px; text-transform: uppercase; letter-spacing: .14em; color: var(--mist-400); }
+      .form-grid { display: grid; gap: 12px; }
+      @media (min-width: 520px) { .form-grid.two { grid-template-columns: 1fr 1fr; } }
+      .modal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
+      .modal-actions .spacer { flex: 1; }
+      .settings-status { margin-top: 10px; font-size: 12px; line-height: 1.5; min-height: 18px; color: var(--mist-400); }
+      .settings-status.ok { color: var(--accent); }
+      .settings-status.error { color: #fca5a5; }
+      .privacy { margin-top: 14px; font-size: 11px; line-height: 1.55; color: var(--mist-500); }
+
+      .toast {
+        position: fixed; left: 50%; bottom: 22px; z-index: 200;
+        max-width: 92vw; transform: translate(-50%, 8px);
+        border: 1px solid var(--ink-600); border-radius: 10px;
+        background: var(--ink-800); color: var(--paper);
+        padding: 10px 14px; font-size: 13px; line-height: 1.4;
+        opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+        text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+      .toast.error { border-color: rgba(248, 113, 113, .5); }
+      .toast.ok { border-color: rgba(200, 247, 109, .45); }
+      .toast.warn { border-color: rgba(251, 191, 36, .45); }
+
+      .menu-btn { display: none; }
+
+      @media (max-width: 767px) {
+        .menu-btn { display: inline-flex; }
+        .sidebar {
+          position: fixed; top: 56px; bottom: 0; left: 0; z-index: 40;
+          width: 86%; max-width: 360px;
+          transform: translateX(-100%);
+          transition: transform .2s ease;
+        }
+        .sidebar.open { transform: translateX(0); }
+        .editor { padding: 16px 14px 56px; }
+        .title-input { font-size: 23px; }
+      }
+
+      @media (min-width: 900px) {
+        .editor { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 26px; padding: 28px; align-items: start; }
+        .editor-main { min-width: 0; }
+        .cards { margin-top: 0; }
+        .cards .sticky { position: sticky; top: 20px; }
+      }
     </style>
   </head>
   <body>
-    <main>
-      <div class="mark">
-        <span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z" />
-            <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-          </svg>
-        </span>
-        NotaVoz
+    <header class="header">
+      <div class="header-left">
+        <button type="button" class="btn icon menu-btn" id="menuBtn" aria-label="Mostrar notas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="brand">
+          <span class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </span>
+          NotaVoz
+        </div>
       </div>
+      <div class="header-right">
+        <button type="button" class="btn icon" id="settingsBtn" aria-label="Configuración" title="Configuración">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 8.9 19a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 5 8.9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+        </button>
+      </div>
+    </header>
 
-      <h1>Conectar con tu servidor</h1>
-      <p>Escribe la dirección de tu app desplegada. Solo se guarda en este teléfono.</p>
+    <div class="layout">
+      <div class="overlay" id="overlay"></div>
 
-      <form id="form">
-        <label for="url">Dirección del servidor</label>
-        <input
-          id="url"
-          type="url"
-          inputmode="url"
-          autocomplete="off"
-          autocapitalize="off"
-          spellcheck="false"
-          placeholder="https://notavoz.up.railway.app"
-          required
-        />
-        <button type="submit">Guardar y abrir</button>
-        <div class="error" id="error" role="alert"></div>
-      </form>
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-top">
+          <button type="button" class="btn primary wide" id="newNoteBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            Nueva nota
+          </button>
+          <input class="field search" id="searchInput" type="search" placeholder="Buscar en tus notas…" autocomplete="off" />
+        </div>
+        <div class="note-list" id="noteList"></div>
+        <div class="sidebar-foot" id="noteCount"></div>
+      </aside>
 
-      <p class="hint">
-        Usa una dirección https. Para cambiar de servidor más adelante, borra los
-        datos de la app desde Ajustes de Android.
-      </p>
-    </main>
+      <main class="main">
+        <div class="empty-state" id="emptyState">
+          <span class="eyebrow">Empieza aquí</span>
+          <h2>Tu primera nota</h2>
+          <p>Crea una nota, pulsa el micrófono y habla. El dictado del teléfono escribe el texto. Las notas se guardan solo en este dispositivo.</p>
+          <button type="button" class="btn primary" id="emptyCreateBtn">Crear nota</button>
+        </div>
+
+        <div class="editor hidden" id="editorPane">
+          <div class="editor-main">
+            <div class="meta">
+              <span class="mono" id="metaDate"></span>
+              <span>·</span>
+              <span id="metaWords">0 palabras</span>
+              <span>·</span>
+              <span id="saveStatus">Guardado automático</span>
+            </div>
+
+            <input class="title-input" id="titleInput" placeholder="Título de la nota" maxlength="120" />
+            <div class="toolbar">
+              <button type="button" class="btn dictate" id="dictateBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+                <span id="dictateLabel">Dictar</span>
+              </button>
+              <button type="button" class="btn" id="uploadBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0L8 8m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                <span id="uploadLabel">Subir audio</span>
+              </button>
+              <input type="file" id="audioInput" accept="audio/*" class="hidden" />
+              <button type="button" class="btn" id="summaryBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3Z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9L18 15Z"/></svg>
+                <span id="summaryLabel">Resumir con IA</span>
+              </button>
+              <div class="spacer"></div>
+              <button type="button" class="btn icon" id="copyBtn" title="Copiar como Markdown" aria-label="Copiar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              </button>
+              <button type="button" class="btn icon" id="downloadBtn" title="Guardar como .md" aria-label="Guardar como .md">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
+              </button>
+              <button type="button" class="btn icon danger" id="deleteBtn" title="Borrar nota" aria-label="Borrar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V5h6v2M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg>
+              </button>
+            </div>
+
+            <div class="banner warn" id="keyBanner">
+              Aún no hay clave de IA guardada. Las notas y el dictado funcionan sin ella.
+              <button type="button" class="link" id="keyBannerBtn">Configurar</button>
+            </div>
+
+            <div class="banner error hidden" id="errorBanner"></div>
+            <div class="listening hidden" id="listening"><span class="dot"></span><span id="listeningText">Escuchando…</span></div>
+
+            <textarea class="content-input" id="contentInput" placeholder="Escribe aquí o pulsa «Dictar» para hablar. El texto aparece mientras hablas."></textarea>
+
+            <div class="cards" id="cardsMobile"></div>
+          </div>
+
+          <div class="cards" id="cardsDesktop">
+            <div class="sticky" id="cardsSticky"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div class="modal" id="settingsModal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <h2>Configuración</h2>
+            <p class="hint">Las claves se guardan solo en este teléfono. Las notas y el dictado no necesitan ninguna clave.</p>
+          </div>
+          <button type="button" class="btn icon" id="closeSettingsBtn" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+
+        <div class="form-grid two" style="margin-top: 14px;">
+          <div class="form-row" style="margin-top: 0;">
+            <label for="setProvider">Proveedor</label>
+            <select class="field" id="setProvider">
+              <option value="openrouter">OpenRouter</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">OpenAI</option>
+              <option value="groq">Groq</option>
+              <option value="mistral">Mistral</option>
+              <option value="custom">Otro (compatible con OpenAI)</option>
+            </select>
+          </div>
+          <div class="form-row" style="margin-top: 0;">
+            <label for="setModel">Modelo</label>
+            <input class="field" id="setModel" list="modelOptions" autocomplete="off" spellcheck="false" placeholder="modelo" />
+            <datalist id="modelOptions"></datalist>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="setBaseUrl">URL base</label>
+          <input class="field" id="setBaseUrl" autocomplete="off" spellcheck="false" placeholder="https://…" />
+        </div>
+
+        <div class="form-grid two">
+          <div class="form-row">
+            <label for="setApiKey">Clave del proveedor</label>
+            <input class="field" id="setApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…" />
+          </div>
+          <div class="form-row">
+            <label for="setGeminiKey">Clave de Gemini (audio)</label>
+            <input class="field" id="setGeminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Opcional" />
+          </div>
+        </div>
+
+        <div class="form-grid two">
+          <div class="form-row">
+            <label for="setLanguage">Idioma del dictado</label>
+            <select class="field" id="setLanguage">
+              <option value="es-ES">Español (España)</option>
+              <option value="es-MX">Español (México)</option>
+              <option value="es-AR">Español (Argentina)</option>
+              <option value="es-CO">Español (Colombia)</option>
+              <option value="es-US">Español (Estados Unidos)</option>
+              <option value="en-US">English (United States)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="setTone">Estilo del resumen</label>
+            <select class="field" id="setTone">
+              <option value="breve">Breve</option>
+              <option value="detallado">Detallado</option>
+              <option value="estudio">Para estudiar</option>
+              <option value="reunion">Para reuniones</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>Copia de seguridad</label>
+          <p class="privacy" style="margin: 0 0 8px;">Guarda todas tus notas en un solo archivo. Importa ese archivo si vuelves a instalar la app o si borras sus datos.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button type="button" class="btn" id="exportBtn">Exportar todas las notas</button>
+            <button type="button" class="btn" id="importBtn">Importar notas</button>
+          </div>
+          <input type="file" id="importInput" accept="application/json,.json" class="hidden" />
+        </div>
+
+        <div class="settings-status" id="settingsStatus"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn" id="testAiBtn">Probar conexión</button>
+          <div class="spacer"></div>
+          <button type="button" class="btn ghost" id="cancelSettingsBtn">Cerrar</button>
+          <button type="button" class="btn primary" id="saveSettingsBtn">Guardar</button>
+        </div>
+
+        <p class="privacy">NotaVoz no envía tus notas a ningún servidor. Solo usa el proveedor de IA que configures, y solo cuando pulsas «Resumir con IA» o «Subir audio».</p>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
 
     <script>
-      const KEY = "notavoz_server";
-      const input = document.getElementById("url");
-      const error = document.getElementById("error");
+      (function () {
+        "use strict";
 
-      function normalize(value) {
-        return value.trim().replace(/\/+$/, "");
-      }
+        var NOTES_KEY = "notavoz.notes.v1";
+        var SETTINGS_KEY = "notavoz.settings.v1";
 
-      function open(url) {
-        // Tell the phone which server may use the microphone.
-        if (window.NotaVozNative) window.NotaVozNative.setServer(url);
-        window.location.replace(url);
-      }
+        var PROVIDERS = {
+          openrouter: {
+            name: "OpenRouter",
+            baseUrl: "https://openrouter.ai/api/v1",
+            model: "google/gemini-2.5-flash",
+            models: ["google/gemini-2.5-flash", "openai/gpt-4o-mini", "meta-llama/llama-3.3-70b-instruct"],
+          },
+          gemini: {
+            name: "Google Gemini",
+            baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+            model: "gemini-2.5-flash",
+            models: ["gemini-2.5-flash", "gemini-2.0-flash"],
+          },
+          openai: {
+            name: "OpenAI",
+            baseUrl: "https://api.openai.com/v1",
+            model: "gpt-4o-mini",
+            models: ["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini"],
+          },
+          groq: {
+            name: "Groq",
+            baseUrl: "https://api.groq.com/openai/v1",
+            model: "llama-3.3-70b-versatile",
+            models: ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
+          },
+          mistral: {
+            name: "Mistral",
+            baseUrl: "https://api.mistral.ai/v1",
+            model: "mistral-small-latest",
+            models: ["mistral-small-latest", "mistral-medium-latest"],
+          },
+          custom: {
+            name: "Otro (compatible con OpenAI)",
+            baseUrl: "",
+            model: "",
+            models: [],
+          },
+        };
 
-      const saved = localStorage.getItem(KEY);
-      if (saved) open(saved);
+        var TONES = {
+          breve: "Resumen breve y directo, 3 a 5 frases.",
+          detallado: "Resumen detallado y estructurado, con contexto y ejemplos si aparecen.",
+          estudio: "Resumen orientado a estudiar: ideas ordenadas, definiciones y datos clave.",
+          reunion: "Resumen orientado a reuniones: decisiones, acuerdos y próximos pasos.",
+        };
 
-      document.getElementById("form").addEventListener("submit", (event) => {
-        event.preventDefault();
-        const url = normalize(input.value);
-        if (!/^https:\/\/[^\s/]+\.[^\s]+/i.test(url)) {
-          error.textContent = "Escribe una dirección completa que empiece por https://";
-          return;
+        var SUMMARY_SYSTEM = [
+          "Eres un asistente que organiza apuntes tomados con voz.",
+          "Devuelve SOLO un objeto JSON válido, sin bloques de código ni texto extra, con esta forma exacta:",
+          '{"titulo": string, "resumen": string, "puntosClave": string[], "tareas": string[], "etiquetas": string[]}',
+          "Reglas:",
+          "- Escribe en español, corrigiendo errores obvios de dictado.",
+          '- "titulo": máximo 8 palabras, concreto.',
+          '- "resumen": 3 a 6 frases que capturen la idea central.',
+          '- "puntosClave": entre 3 y 6 ideas, cada una de una línea.',
+          '- "tareas": solo acciones concretas que el texto pide hacer; usa [] si no hay.',
+          '- "etiquetas": entre 2 y 5 etiquetas en minúsculas, sin numeral.',
+          "- No inventes datos que no estén en el apunte.",
+        ].join("\n");
+
+        var dateFormatter = new Intl.DateTimeFormat("es-ES", { day: "2-digit", month: "short", timeZone: "UTC" });
+
+        var state = {
+          notes: [],
+          activeId: null,
+          settings: null,
+          query: "",
+          recording: false,
+          interim: "",
+          seconds: 0,
+          timer: null,
+          recognition: null,
+          native: false,
+          saveTimer: null,
+          busy: null,
+        };
+
+        var toastTimer = null;
+
+        function $(id) { return document.getElementById(id); }
+        function nowIso() { return new Date().toISOString(); }
+        function dateLabel(iso) {
+          try { return dateFormatter.format(new Date(iso)); } catch (e) { return ""; }
         }
-        error.textContent = "";
-        localStorage.setItem(KEY, url);
-        open(url);
-      });
+        function defaultSettings() {
+          return {
+            provider: "openrouter",
+            model: PROVIDERS.openrouter.model,
+            baseUrl: "",
+            apiKey: "",
+            geminiKey: "",
+            language: "es-ES",
+            tone: "breve",
+          };
+        }
+        function loadSettings() {
+          var defaults = defaultSettings();
+          try {
+            var raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+            if (!raw || typeof raw !== "object") return defaults;
+            return Object.assign(defaults, raw);
+          } catch (e) {
+            return defaults;
+          }
+        }
+        function persistSettings() {
+          try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings)); } catch (e) {}
+        }
+        function normalizeNote(note) {
+          var now = nowIso();
+          return {
+            id: note && note.id ? String(note.id) : newId(),
+            title: note && typeof note.title === "string" ? note.title : "",
+            content: note && typeof note.content === "string" ? note.content : "",
+            source: note && note.source === "voz" ? "voz" : "texto",
+            summary: note && typeof note.summary === "string" ? note.summary : null,
+            key_points: note && Array.isArray(note.key_points) ? note.key_points : null,
+            tasks: note && Array.isArray(note.tasks) ? note.tasks : null,
+            tags: note && Array.isArray(note.tags) ? note.tags : null,
+            model_used: note && typeof note.model_used === "string" ? note.model_used : null,
+            summarized_at: note && typeof note.summarized_at === "string" ? note.summarized_at : null,
+            created_at: note && typeof note.created_at === "string" ? note.created_at : now,
+            updated_at: note && typeof note.updated_at === "string" ? note.updated_at : now,
+          };
+        }
+        function loadNotes() {
+          try {
+            var raw = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
+            if (!Array.isArray(raw)) return [];
+            return raw.map(normalizeNote);
+          } catch (e) {
+            return [];
+          }
+        }
+        function persistNotes() {
+          try { localStorage.setItem(NOTES_KEY, JSON.stringify(state.notes)); } catch (e) {}
+        }
+        function newId() {
+          if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+          return "note-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9);
+        }
+        function activeNote() {
+          for (var i = 0; i < state.notes.length; i += 1) {
+            if (state.notes[i].id === state.activeId) return state.notes[i];
+          }
+          return null;
+        }
+        function touch(note) {
+          note.updated_at = nowIso();
+          persistNotes();
+        }
+        function wordCount(text) {
+          var words = (text || "").trim().split(/\s+/).filter(Boolean);
+          return words.length;
+        }
+        function toast(message, type) {
+          var el = $("toast");
+          el.textContent = message;
+          el.className = "toast show" + (type ? " " + type : "");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { el.className = "toast"; }, 4500);
+        }
+        function showError(message) {
+          var el = $("errorBanner");
+          if (!message) {
+            el.textContent = "";
+            el.classList.add("hidden");
+            return;
+          }
+          el.textContent = message;
+          el.classList.remove("hidden");
+        }
+        function setSaveStatus(text) { $("saveStatus").textContent = text; }
+
+        function renderList() {
+          var list = $("noteList");
+          list.textContent = "";
+          var term = state.query.trim().toLowerCase();
+          var filtered = state.notes.filter(function (note) {
+            if (!term) return true;
+            var haystack = [note.title, note.content, note.summary || ""]
+              .concat(note.tags || [])
+              .concat(note.key_points || [])
+              .join(" ")
+              .toLowerCase();
+            return haystack.indexOf(term) !== -1;
+          });
+          if (!filtered.length) {
+            var empty = document.createElement("p");
+            empty.className = "empty-list";
+            empty.textContent = state.notes.length ? "Ninguna nota coincide con la búsqueda." : "Aún no hay notas. Crea una y pulsa el micrófono.";
+            list.appendChild(empty);
+          }
+          filtered.forEach(function (note) {
+            var item = document.createElement("button");
+            item.type = "button";
+            item.className = "note-item" + (note.id === state.activeId ? " active" : "");
+            var top = document.createElement("div");
+            top.className = "note-top";
+            var title = document.createElement("span");
+            title.className = "note-title";
+            title.textContent = note.title || "Nota sin título";
+            var date = document.createElement("span");
+            date.className = "note-date";
+            date.textContent = dateLabel(note.updated_at);
+            top.appendChild(title);
+            top.appendChild(date);
+            var snippet = document.createElement("p");
+            snippet.className = "note-snippet";
+            snippet.textContent = (note.summary || note.content || "Vacía").slice(0, 150);
+            item.appendChild(top);
+            item.appendChild(snippet);
+            if (note.source === "voz" || (note.tags && note.tags.length)) {
+              var tags = document.createElement("div");
+              tags.className = "note-tags";
+              if (note.source === "voz") {
+                var voice = document.createElement("span");
+                voice.className = "tag voice";
+                voice.textContent = "voz";
+                tags.appendChild(voice);
+              }
+              (note.tags || []).slice(0, 2).forEach(function (tag) {
+                var t = document.createElement("span");
+                t.className = "tag";
+                t.textContent = tag;
+                tags.appendChild(t);
+              });
+              item.appendChild(tags);
+            }
+            item.addEventListener("click", function () { selectNote(note.id); });
+            list.appendChild(item);
+          });
+          $("noteCount").textContent = state.notes.length + (state.notes.length === 1 ? " nota" : " notas") + " · En este teléfono";
+        }
+
+        function renderCards(note) {
+          var html = "";
+          if (note.summary) {
+            html += '<div class="card"><h3>Resumen IA</h3><p>' + escapeHtml(note.summary) + "</p>" +
+              (note.model_used ? '<p class="model">' + escapeHtml(note.model_used) + "</p>" : "") + "</div>";
+          }
+          if (note.key_points && note.key_points.length) {
+            html += '<div class="card"><h3>Puntos clave</h3><ul>' +
+              note.key_points.map(function (point) { return "<li>" + escapeHtml(point) + "</li>"; }).join("") + "</ul></div>";
+          }
+          if (note.tasks && note.tasks.length) {
+            html += '<div class="card tasks"><h3>Tareas</h3><ul>' +
+              note.tasks.map(function (task) { return "<li>" + escapeHtml(task) + "</li>"; }).join("") + "</ul></div>";
+          }
+          if (note.tags && note.tags.length) {
+            html += '<div class="tags">' + note.tags.map(function (tag) { return "<span>#" + escapeHtml(tag) + "</span>"; }).join("") + "</div>";
+          }
+          return html;
+        }
+
+        function renderEditor() {
+          var note = activeNote();
+          $("emptyState").classList.toggle("hidden", Boolean(note));
+          $("editorPane").classList.toggle("hidden", !note);
+          if (!note) {
+            $("keyBanner").classList.add("hidden");
+            showError("");
+            return;
+          }
+          $("titleInput").value = note.title;
+          $("contentInput").value = note.content;
+          $("metaDate").textContent = dateLabel(note.created_at);
+          $("metaWords").textContent = wordCount(note.content) + (wordCount(note.content) === 1 ? " palabra" : " palabras");
+          setSaveStatus("Guardado automático");
+          showError("");
+          var hasKey = Boolean(state.settings.apiKey || state.settings.geminiKey);
+          $("keyBanner").classList.toggle("hidden", hasKey);
+          var cards = renderCards(note);
+          $("cardsMobile").innerHTML = cards;
+          $("cardsDesktop").innerHTML = cards;
+          refreshToolbar();
+          updateListening();
+        }
+
+        function refreshToolbar() {
+          var note = activeNote();
+          var dictating = state.recording;
+          var dictLabel = $("dictateLabel");
+          var dictateBtn = $("dictateBtn");
+          dictateBtn.disabled = state.busy !== null;
+          dictateBtn.classList.toggle("recording", dictating);
+          if (dictating) {
+            var min = Math.floor(state.seconds / 60).toString().padStart(2, "0");
+            var sec = (state.seconds % 60).toString().padStart(2, "0");
+            dictateBtn.innerHTML = '<span class="rec-dot recording-pulse"></span><span>Detener · ' + min + ":" + sec + "</span>";
+          } else {
+            dictateBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="dictateLabel">Dictar</span>';
+            dictLabel = $("dictateLabel");
+          }
+          $("uploadBtn").disabled = state.busy !== null || dictating || !note;
+          $("summaryBtn").disabled = state.busy !== null || dictating || !note;
+          $("uploadLabel").textContent = state.busy === "transcribe" ? "Transcribiendo…" : "Subir audio";
+          $("summaryLabel").textContent = state.busy === "summary" ? "Resumiendo…" : "Resumir con IA";
+          $("copyBtn").disabled = !note;
+          $("downloadBtn").disabled = !note;
+          $("deleteBtn").disabled = !note;
+        }
+
+        function updateListening() {
+          var el = $("listening");
+          var text = $("listeningText");
+          if (!state.recording) {
+            el.classList.add("hidden");
+            return;
+          }
+          el.classList.remove("hidden");
+          text.textContent = state.interim ? "Escuchando… " + state.interim : "Escuchando… habla con normalidad";
+        }
+
+        function onEdit() {
+          var note = activeNote();
+          if (!note) return;
+          note.title = $("titleInput").value;
+          note.content = $("contentInput").value;
+          note.updated_at = nowIso();
+          $("metaWords").textContent = wordCount(note.content) + (wordCount(note.content) === 1 ? " palabra" : " palabras");
+          setSaveStatus("Guardando…");
+          clearTimeout(state.saveTimer);
+          state.saveTimer = setTimeout(function () {
+            persistNotes();
+            setSaveStatus("Guardado");
+            renderList();
+          }, 600);
+        }
+
+        function flushSave() {
+          if (state.saveTimer) {
+            clearTimeout(state.saveTimer);
+            state.saveTimer = null;
+            persistNotes();
+            setSaveStatus("Guardado");
+            renderList();
+          }
+        }
+
+        function selectNote(id) {
+          flushSave();
+          state.activeId = id;
+          closeSidebar();
+          renderList();
+          renderEditor();
+        }
+
+        function createNote(source) {
+          flushSave();
+          var note = normalizeNote({
+            id: newId(),
+            title: "Nota sin título",
+            content: "",
+            source: source || "texto",
+            created_at: nowIso(),
+            updated_at: nowIso(),
+          });
+          state.notes.unshift(note);
+          state.activeId = note.id;
+          state.query = "";
+          $("searchInput").value = "";
+          persistNotes();
+          closeSidebar();
+          renderList();
+          renderEditor();
+          var title = $("titleInput");
+          title.focus();
+          title.select();
+        }
+
+        function deleteNote() {
+          var note = activeNote();
+          if (!note) return;
+          if (!window.confirm("¿Borrar esta nota? No se puede deshacer.")) return;
+          state.notes = state.notes.filter(function (item) { return item.id !== note.id; });
+          persistNotes();
+          state.activeId = state.notes[0] ? state.notes[0].id : null;
+          renderList();
+          renderEditor();
+          toast("Nota borrada.", "ok");
+        }
+
+        function markdown(note) {
+          var lines = ["# " + (note.title || "Nota"), ""];
+          if (note.summary) lines.push("> " + note.summary, "");
+          lines.push(note.content || "", "");
+          if (note.key_points && note.key_points.length) {
+            lines.push("## Puntos clave", "");
+            note.key_points.forEach(function (point) { lines.push("- " + point); });
+            lines.push("");
+          }
+          if (note.tasks && note.tasks.length) {
+            lines.push("## Tareas", "");
+            note.tasks.forEach(function (task) { lines.push("- [ ] " + task); });
+            lines.push("");
+          }
+          if (note.tags && note.tags.length) lines.push("Etiquetas: " + note.tags.join(", "));
+          return lines.join("\n");
+        }
+
+        function copyNote() {
+          var note = activeNote();
+          if (!note) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(markdown(note)).then(function () {
+              toast("Nota copiada en Markdown.", "ok");
+            }).catch(function () {
+              toast("No se pudo copiar.", "error");
+            });
+            return;
+          }
+          toast("Este teléfono no permite copiar.", "error");
+        }
+
+        function safeFileName(title, fallback) {
+          var clean = String(title || "").replace(/[^\p{L}\p{N} _-]/gu, "").trim().slice(0, 60);
+          return clean || fallback;
+        }
+
+        function nativeSaveFile(fileName, text, mime, done) {
+          if (!(window.NotaVozNative && window.NotaVozNative.exportFile)) return false;
+          window.__notavozExport = function (payload) {
+            window.__notavozExport = undefined;
+            done(payload && payload.code ? payload.code : "failed");
+          };
+          try {
+            window.NotaVozNative.exportFile(fileName, text, mime);
+            return true;
+          } catch (e) {
+            window.__notavozExport = undefined;
+            return false;
+          }
+        }
+
+        function downloadNote() {
+          var note = activeNote();
+          if (!note) return;
+          var text = markdown(note);
+          var fileName = safeFileName(note.title, "nota") + ".md";
+          if (nativeSaveFile(fileName, text, "text/markdown", function (code) {
+            if (code === "ok") toast("Nota guardada en el teléfono.", "ok");
+            else if (code === "cancel") toast("Guardado cancelado.", "warn");
+            else toast("No se pudo guardar la nota.", "error");
+          })) return;
+          var blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement("a");
+          link.href = url;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        }
+
+        function exportNotes() {
+          flushSave();
+          if (!state.notes.length) {
+            toast("No hay notas para exportar.", "warn");
+            return;
+          }
+          var stamp = new Date().toISOString().slice(0, 10);
+          var fileName = "notavoz-notas-" + stamp + ".json";
+          var count = state.notes.length;
+          var json = JSON.stringify({
+            app: "NotaVoz",
+            version: 1,
+            exported_at: nowIso(),
+            notes: state.notes,
+          }, null, 2);
+
+          if (nativeSaveFile(fileName, json, "application/json", function (code) {
+            if (code === "ok") toast("Copia exportada con " + count + (count === 1 ? " nota." : " notas."), "ok");
+            else if (code === "cancel") toast("Exportación cancelada.", "warn");
+            else toast("No se pudo exportar la copia.", "error");
+          })) return;
+
+          var blob = new Blob([json], { type: "application/json" });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement("a");
+          link.href = url;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        }
+
+        function importNotes(file) {
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            var data;
+            try {
+              data = JSON.parse(String(reader.result || ""));
+            } catch (e) {
+              toast("El archivo no es una copia válida de NotaVoz.", "error");
+              return;
+            }
+            var incoming = data && Array.isArray(data.notes) ? data.notes : Array.isArray(data) ? data : null;
+            if (!incoming) {
+              toast("El archivo no tiene notas de NotaVoz.", "error");
+              return;
+            }
+            var valid = incoming.filter(function (note) {
+              return note && typeof note === "object" &&
+                (typeof note.content === "string" || typeof note.title === "string");
+            }).map(normalizeNote);
+            if (!valid.length) {
+              toast("La copia no tiene notas válidas.", "error");
+              return;
+            }
+            var question = "¿Importar " + valid.length + (valid.length === 1 ? " nota" : " notas") +
+              "? Se agregan a las que ya tienes. No se borra nada.";
+            if (!window.confirm(question)) return;
+
+            var byId = {};
+            state.notes.forEach(function (note) { byId[note.id] = note; });
+            var added = 0;
+            var updated = 0;
+            valid.forEach(function (note) {
+              var existing = byId[note.id];
+              if (!existing) {
+                state.notes.unshift(note);
+                byId[note.id] = note;
+                added += 1;
+                return;
+              }
+              if (String(note.updated_at) > String(existing.updated_at)) {
+                existing.title = note.title;
+                existing.content = note.content;
+                existing.source = note.source;
+                existing.summary = note.summary;
+                existing.key_points = note.key_points;
+                existing.tasks = note.tasks;
+                existing.tags = note.tags;
+                existing.model_used = note.model_used;
+                existing.summarized_at = note.summarized_at;
+                existing.updated_at = note.updated_at;
+                updated += 1;
+              }
+            });
+
+            state.notes.sort(function (a, b) {
+              return String(b.updated_at || "").localeCompare(String(a.updated_at || ""));
+            });
+            state.activeId = state.notes[0] ? state.notes[0].id : null;
+            persistNotes();
+            closeSettings();
+            renderList();
+            renderEditor();
+            if (!added && !updated) {
+              toast("Las notas ya estaban en el teléfono. No había nada nuevo.", "warn");
+              return;
+            }
+            var parts = [];
+            if (added) parts.push(added + (added === 1 ? " nueva" : " nuevas"));
+            if (updated) parts.push(updated + (updated === 1 ? " actualizada" : " actualizadas"));
+            toast("Importación lista: " + parts.join(" y ") + ".", "ok");
+          };
+          reader.onerror = function () {
+            toast("No se pudo leer el archivo.", "error");
+          };
+          reader.readAsText(file);
+        }
+
+        function appendText(text, isVoice) {
+          var note = activeNote();
+          if (!note) return;
+          var clean = (text || "").trim();
+          if (!clean) return;
+          note.content = note.content.trim() ? note.content.replace(/\s+$/, "") + " " + clean : clean;
+          if (isVoice) note.source = "voz";
+          note.updated_at = nowIso();
+          $("contentInput").value = note.content;
+          $("metaWords").textContent = wordCount(note.content) + (wordCount(note.content) === 1 ? " palabra" : " palabras");
+          setSaveStatus("Guardando…");
+          clearTimeout(state.saveTimer);
+          state.saveTimer = setTimeout(function () {
+            persistNotes();
+            setSaveStatus("Guardado");
+            renderList();
+          }, 600);
+          var content = $("contentInput");
+          content.scrollTop = content.scrollHeight;
+        }
+
+        function speechError(code) {
+          if (code === "permission") return "El teléfono bloqueó el micrófono. Revisa los permisos de la app.";
+          if (code === "network") return "El dictado del teléfono necesita conexión.";
+          if (code === "origin") return "Abre la app desde el teléfono.";
+          return "El dictado se detuvo. Vuelve a intentarlo.";
+        }
+
+        function startDictation() {
+          if (!activeNote()) {
+            createNote("voz");
+            toast("Nota creada. Pulsa otra vez el micrófono para dictar.", "ok");
+            return;
+          }
+          showError("");
+          state.recording = true;
+          state.seconds = 0;
+          state.interim = "";
+          updateListening();
+          state.timer = setInterval(function () {
+            state.seconds += 1;
+            refreshToolbar();
+          }, 1000);
+
+          if (window.NotaVozNative) {
+            if (!window.NotaVozNative.available()) {
+              stopDictation();
+              toast("Este teléfono no tiene dictado de voz. Activa el servicio de voz de Google y vuelve a intentarlo.", "error");
+              return;
+            }
+            state.native = true;
+            window.__notavozSpeech = function (payload) {
+              if (!state.recording) return;
+              if (payload && payload.type === "partial") {
+                state.interim = payload.text || "";
+                updateListening();
+                return;
+              }
+              if (payload && payload.type === "result") {
+                state.interim = "";
+                updateListening();
+                appendText(payload.text || "", true);
+                return;
+              }
+              if (payload && payload.type === "error") {
+                stopDictation();
+                toast(speechError(payload.code), "error");
+              }
+            };
+            window.NotaVozNative.start(state.settings.language || "es-ES");
+            refreshToolbar();
+            return;
+          }
+
+          var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!Recognition) {
+            stopDictation();
+            toast("Este navegador no permite dictado. Escribe la nota a mano.", "error");
+            return;
+          }
+          try {
+            var recognition = new Recognition();
+            recognition.lang = state.settings.language || "es-ES";
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.onresult = function (event) {
+              var finalText = "";
+              var interimText = "";
+              for (var i = event.resultIndex; i < event.results.length; i += 1) {
+                var result = event.results[i];
+                if (result.isFinal) finalText += result[0].transcript + " ";
+                else interimText += result[0].transcript;
+              }
+              if (finalText.trim()) appendText(finalText, true);
+              state.interim = interimText;
+              updateListening();
+            };
+            recognition.onerror = function (event) {
+              stopDictation();
+              var code = event && event.error === "not-allowed" ? "permission" : event && event.error === "network" ? "network" : "unknown";
+              toast(speechError(code), "error");
+            };
+            recognition.onend = function () {
+              if (state.recording && state.recognition === recognition) {
+                try { recognition.start(); } catch (e) {}
+              }
+            };
+            recognition.start();
+            state.recognition = recognition;
+            refreshToolbar();
+          } catch (e) {
+            stopDictation();
+            toast("No se pudo iniciar el dictado.", "error");
+          }
+        }
+
+        function stopDictation() {
+          state.recording = false;
+          state.native = false;
+          if (window.NotaVozNative) {
+            try { window.NotaVozNative.stop(); } catch (e) {}
+            window.__notavozSpeech = undefined;
+          }
+          if (state.recognition) {
+            try { state.recognition.stop(); } catch (e) {}
+            state.recognition = null;
+          }
+          if (state.interim) {
+            appendText(state.interim, true);
+            state.interim = "";
+          }
+          if (state.timer) {
+            clearInterval(state.timer);
+            state.timer = null;
+          }
+          state.seconds = 0;
+          updateListening();
+          refreshToolbar();
+        }
+
+        function escapeHtml(value) {
+          return String(value).replace(/[&<>"']/g, function (ch) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+          });
+        }
+
+        function errorDetail(text) {
+          try {
+            var data = JSON.parse(text);
+            var msg = data && data.error && data.error.message ? data.error.message : data && data.message ? data.message : data && data.error ? data.error : "";
+            if (typeof msg === "string") return msg;
+            if (msg && typeof msg === "object") return JSON.stringify(msg);
+          } catch (e) {}
+          return String(text || "").slice(0, 300);
+        }
+
+        async function postJson(url, headers, payload) {
+          var cap = window.Capacitor;
+          if (cap && cap.Plugins && cap.Plugins.CapacitorHttp && cap.isNativePlatform && cap.isNativePlatform()) {
+            try {
+              var res = await cap.Plugins.CapacitorHttp.request({
+                url: url,
+                method: "POST",
+                headers: headers,
+                data: payload,
+                responseType: "json",
+              });
+              var body = res && res.data !== undefined ? res.data : "";
+              return {
+                ok: res && res.status >= 200 && res.status < 300,
+                status: res ? res.status : 0,
+                text: typeof body === "string" ? body : JSON.stringify(body),
+              };
+            } catch (e) {
+              /* fall through to fetch */
+            }
+          }
+          var response = await fetch(url, {
+            method: "POST",
+            headers: headers,
+            body: JSON.stringify(payload),
+          });
+          return { ok: response.ok, status: response.status, text: await response.text() };
+        }
+
+        function aiConfig(settings) {
+          var s = settings || state.settings;
+          var provider = PROVIDERS[s.provider];
+          if (!provider) return null;
+          var baseUrl = (s.baseUrl || provider.baseUrl || "").replace(/\/+$/, "");
+          var apiKey = s.apiKey || (s.provider === "gemini" ? s.geminiKey : "");
+          if (!baseUrl || !s.model || !apiKey) return null;
+          return { provider: s.provider, model: s.model, baseUrl: baseUrl, apiKey: apiKey };
+        }
+
+        async function chatCompletion(config, messages, json) {
+          var headers = { "Content-Type": "application/json", Authorization: "Bearer " + config.apiKey };
+          if (config.provider === "openrouter") {
+            headers["HTTP-Referer"] = "https://notavoz.local";
+            headers["X-Title"] = "NotaVoz";
+          }
+          var payload = {
+            model: config.model,
+            messages: messages,
+            temperature: 0.2,
+          };
+          if (json) payload.response_format = { type: "json_object" };
+          var result = await postJson(config.baseUrl + "/chat/completions", headers, payload);
+          if (!result.ok) throw new Error("El proveedor respondió " + result.status + ": " + errorDetail(result.text));
+          var data;
+          try { data = JSON.parse(result.text); } catch (e) { throw new Error("La respuesta del proveedor no es JSON válido."); }
+          var content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+          if (!content) throw new Error("El proveedor devolvió una respuesta vacía.");
+          return content;
+        }
+
+        function summaryPrompt(note) {
+          return [
+            "Nombre del apunte: " + (note.title || "Sin título"),
+            "Estilo pedido: " + (TONES[state.settings.tone] || TONES.breve),
+            "",
+            "Contenido del apunte:",
+            note.content.slice(0, 24000),
+          ].join("\n");
+        }
+
+        function parseSummary(raw) {
+          var cleaned = String(raw || "").trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+          var start = cleaned.indexOf("{");
+          var end = cleaned.lastIndexOf("}");
+          if (start === -1 || end === -1) throw new Error("El modelo no devolvió JSON.");
+          var parsed = JSON.parse(cleaned.slice(start, end + 1));
+          function strings(value) {
+            if (!Array.isArray(value)) return [];
+            return value.map(function (item) {
+              if (typeof item === "string") return item.trim();
+              if (item && typeof item === "object" && item.texto) return String(item.texto).trim();
+              return "";
+            }).filter(Boolean);
+          }
+          var resumen = typeof parsed.resumen === "string" ? parsed.resumen.trim() : "";
+          if (!resumen) throw new Error("El resumen llegó vacío.");
+          return {
+            titulo: typeof parsed.titulo === "string" ? parsed.titulo.trim() : "",
+            resumen: resumen,
+            puntosClave: strings(parsed.puntosClave || parsed.puntos_clave),
+            tareas: strings(parsed.tareas),
+            etiquetas: strings(parsed.etiquetas),
+          };
+        }
+
+        async function summarize() {
+          var note = activeNote();
+          if (!note) return;
+          if (note.content.trim().length < 10) {
+            toast("Escribe o dicta algo antes de resumir.", "warn");
+            return;
+          }
+          var config = aiConfig();
+          if (!config) {
+            toast("Configura una clave de IA. Las notas y el dictado funcionan sin ella.", "warn");
+            openSettings();
+            return;
+          }
+          flushSave();
+          state.busy = "summary";
+          refreshToolbar();
+          try {
+            var raw = await chatCompletion(config, [
+              { role: "system", content: SUMMARY_SYSTEM },
+              { role: "user", content: summaryPrompt(note) },
+            ], true);
+            var data = parseSummary(raw);
+            note.summary = data.resumen;
+            note.key_points = data.puntosClave;
+            note.tasks = data.tareas;
+            note.tags = data.etiquetas;
+            if (data.titulo) note.title = data.titulo;
+            note.model_used = config.model;
+            note.summarized_at = nowIso();
+            note.updated_at = nowIso();
+            persistNotes();
+            renderList();
+            renderEditor();
+            toast("Resumen generado.", "ok");
+          } catch (e) {
+            toast(e && e.message ? e.message : "No se pudo resumir.", "error");
+          } finally {
+            state.busy = null;
+            refreshToolbar();
+          }
+        }
+
+        function fileToBase64(file) {
+          return new Promise(function (resolve, reject) {
+            var reader = new FileReader();
+            reader.onload = function () {
+              var result = String(reader.result || "");
+              var comma = result.indexOf(",");
+              resolve(comma >= 0 ? result.slice(comma + 1) : result);
+            };
+            reader.onerror = function () { reject(new Error("No se pudo leer el audio.")); };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        async function transcribeFile(file) {
+          if (!file) return;
+          var key = state.settings.geminiKey || (state.settings.provider === "gemini" ? state.settings.apiKey : "");
+          if (!key) {
+            toast("Configura la clave de Gemini para transcribir audio.", "warn");
+            openSettings();
+            return;
+          }
+          state.busy = "transcribe";
+          refreshToolbar();
+          try {
+            var base64 = await fileToBase64(file);
+            var language = state.settings.language || "es-ES";
+            var languageHint = language.indexOf("es") === 0 ? "español" : "el idioma del audio";
+            var payload = {
+              contents: [{
+                parts: [
+                  { text: "Transcribe este audio en " + languageHint + ". Devuelve solo el texto transcrito, con puntuación, sin comentarios." },
+                  { inline_data: { mime_type: file.type || "audio/mp4", data: base64 } },
+                ],
+              }],
+              generationConfig: { temperature: 0 },
+            };
+            var result = await postJson(
+              "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+              { "Content-Type": "application/json", "x-goog-api-key": key },
+              payload
+            );
+            if (!result.ok) throw new Error("Gemini respondió " + result.status + ": " + errorDetail(result.text));
+            var data = JSON.parse(result.text);
+            var parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+            var text = (parts || []).map(function (part) { return part.text || ""; }).join("").trim();
+            if (!text) throw new Error("Gemini no devolvió texto.");
+            appendText(text, true);
+            toast("Audio transcrito.", "ok");
+          } catch (e) {
+            toast(e && e.message ? e.message : "No se pudo transcribir el audio.", "error");
+          } finally {
+            state.busy = null;
+            refreshToolbar();
+          }
+        }
+
+        function settingsStatus(message, type) {
+          var el = $("settingsStatus");
+          el.textContent = message || "";
+          el.className = "settings-status" + (type ? " " + type : "");
+        }
+
+        function updateModelOptions(providerId) {
+          var provider = PROVIDERS[providerId];
+          var datalist = $("modelOptions");
+          datalist.innerHTML = "";
+          (provider.models || []).forEach(function (model) {
+            var option = document.createElement("option");
+            option.value = model;
+            datalist.appendChild(option);
+          });
+          $("setBaseUrl").placeholder = provider.baseUrl || "https://…";
+        }
+
+        function openSettings() {
+          var s = state.settings;
+          $("setProvider").value = s.provider;
+          $("setModel").value = s.model || "";
+          $("setBaseUrl").value = s.baseUrl || "";
+          $("setApiKey").value = s.apiKey || "";
+          $("setGeminiKey").value = s.geminiKey || "";
+          $("setLanguage").value = s.language || "es-ES";
+          $("setTone").value = s.tone || "breve";
+          updateModelOptions(s.provider);
+          settingsStatus("");
+          $("settingsModal").classList.add("open");
+        }
+
+        function closeSettings() {
+          $("settingsModal").classList.remove("open");
+        }
+
+        function readSettingsForm() {
+          return {
+            provider: $("setProvider").value,
+            model: $("setModel").value.trim(),
+            baseUrl: $("setBaseUrl").value.trim(),
+            apiKey: $("setApiKey").value.trim(),
+            geminiKey: $("setGeminiKey").value.trim(),
+            language: $("setLanguage").value,
+            tone: $("setTone").value,
+          };
+        }
+
+        function saveSettings() {
+          var next = readSettingsForm();
+          if (!PROVIDERS[next.provider]) {
+            settingsStatus("Elige un proveedor.", "error");
+            return;
+          }
+          if (!next.model) {
+            settingsStatus("Escribe un modelo.", "error");
+            return;
+          }
+          if (next.provider === "custom" && !next.baseUrl) {
+            settingsStatus("Escribe la URL base del proveedor.", "error");
+            return;
+          }
+          state.settings = next;
+          persistSettings();
+          closeSettings();
+          renderEditor();
+          toast("Ajustes guardados.", "ok");
+        }
+
+        async function testAi() {
+          var form = readSettingsForm();
+          var config = aiConfig(form);
+          if (!config) {
+            settingsStatus("Completa el proveedor, el modelo y la clave.", "error");
+            return;
+          }
+          settingsStatus("Probando…", "");
+          try {
+            var reply = await chatCompletion(config, [
+              { role: "system", content: "Responde solo con: OK" },
+              { role: "user", content: "Prueba de conexión." },
+            ], false);
+            settingsStatus("Conexión correcta: " + reply.trim().slice(0, 40), "ok");
+          } catch (e) {
+            settingsStatus(e && e.message ? e.message : "No se pudo conectar.", "error");
+          }
+        }
+
+        function openSidebar() {
+          $("sidebar").classList.add("open");
+          $("overlay").classList.add("open");
+        }
+        function closeSidebar() {
+          $("sidebar").classList.remove("open");
+          $("overlay").classList.remove("open");
+        }
+
+        function bind() {
+          $("menuBtn").addEventListener("click", function () {
+            if ($("sidebar").classList.contains("open")) closeSidebar();
+            else openSidebar();
+          });
+          $("overlay").addEventListener("click", closeSidebar);
+          $("newNoteBtn").addEventListener("click", function () { createNote("texto"); });
+          $("emptyCreateBtn").addEventListener("click", function () { createNote("texto"); });
+          $("searchInput").addEventListener("input", function (event) {
+            state.query = event.target.value;
+            renderList();
+          });
+          $("titleInput").addEventListener("input", onEdit);
+          $("contentInput").addEventListener("input", onEdit);
+          $("dictateBtn").addEventListener("click", function () {
+            if (state.recording) stopDictation();
+            else startDictation();
+          });
+          $("uploadBtn").addEventListener("click", function () { $("audioInput").click(); });
+          $("audioInput").addEventListener("change", function (event) {
+            var file = event.target.files && event.target.files[0];
+            event.target.value = "";
+            if (file) transcribeFile(file);
+          });
+          $("summaryBtn").addEventListener("click", summarize);
+          $("copyBtn").addEventListener("click", copyNote);
+          $("downloadBtn").addEventListener("click", downloadNote);
+          $("deleteBtn").addEventListener("click", deleteNote);
+          $("settingsBtn").addEventListener("click", openSettings);
+          $("keyBannerBtn").addEventListener("click", openSettings);
+          $("closeSettingsBtn").addEventListener("click", closeSettings);
+          $("cancelSettingsBtn").addEventListener("click", closeSettings);
+          $("saveSettingsBtn").addEventListener("click", saveSettings);
+          $("testAiBtn").addEventListener("click", testAi);
+          $("exportBtn").addEventListener("click", exportNotes);
+          $("importBtn").addEventListener("click", function () { $("importInput").click(); });
+          $("importInput").addEventListener("change", function (event) {
+            var file = event.target.files && event.target.files[0];
+            event.target.value = "";
+            if (file) importNotes(file);
+          });
+          $("setProvider").addEventListener("change", function (event) {
+            var providerId = event.target.value;
+            updateModelOptions(providerId);
+            var provider = PROVIDERS[providerId];
+            if (provider) {
+              $("setModel").value = provider.model || "";
+              if (!$("setBaseUrl").value.trim()) $("setBaseUrl").value = provider.baseUrl || "";
+            }
+          });
+          $("settingsModal").addEventListener("click", function (event) {
+            if (event.target === $("settingsModal")) closeSettings();
+          });
+          document.addEventListener("visibilitychange", function () {
+            if (document.hidden) flushSave();
+          });
+          window.addEventListener("pagehide", flushSave);
+        }
+
+        function init() {
+          state.settings = loadSettings();
+          state.notes = loadNotes().sort(function (a, b) {
+            return String(b.updated_at || "").localeCompare(String(a.updated_at || ""));
+          });
+          state.activeId = state.notes.length ? state.notes[0].id : null;
+          bind();
+          renderList();
+          renderEditor();
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", init);
+        } else {
+          init();
+        }
+      })();
     </script>
   </body>
 </html>

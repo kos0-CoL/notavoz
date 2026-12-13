@@ -11,6 +11,11 @@ const config: CapacitorConfig = {
   android: {
     allowMixedContent: false,
   },
+  plugins: {
+    CapacitorHttp: {
+      enabled: true,
+    },
+  },
   ...(serverUrl ? { server: { url: serverUrl, cleartext: false } } : {}),
 };
 
