@@ -22,8 +22,6 @@ jobs:
         with:
           path: .toolchain
           key: toolchain-${{ runner.os }}-${{ hashFiles('scripts/android-apk.sh') }}
-          restore-keys: |
-            toolchain-${{ runner.os }}-
 
       - name: Build debug APK
         run: bash scripts/android-apk.sh
