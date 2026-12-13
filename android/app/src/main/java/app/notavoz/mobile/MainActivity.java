@@ -126,18 +126,6 @@ public class MainActivity extends BridgeActivity implements RecognitionListener 
             });
         }
 
-        /** The old setup page used this to trust a server address. */
-        @JavascriptInterface
-        public void setServer(final String url) {
-            runOnUiThread(() -> {
-                if (url == null) return;
-                Uri uri = Uri.parse(url);
-                if (!"https".equals(uri.getScheme()) || uri.getHost() == null) return;
-                if (!"https://localhost".equals(originOf(bridge.getWebView().getUrl()))) return;
-                allowedOrigin = originOf(url);
-            });
-        }
-
         @JavascriptInterface
         public void start(final String language) {
             runOnUiThread(() -> {
