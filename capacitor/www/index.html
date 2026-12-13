@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#07080a" />
+    <title>NotaVoz</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #07080a;
+        --card: #101318;
+        --line: #212731;
+        --text: #edf0f4;
+        --muted: #8d97a8;
+        --accent: #c8f76d;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--ink);
+        color: var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      main { width: 100%; max-width: 360px; }
+      .mark {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        margin-bottom: 32px;
+      }
+      .mark span {
+        display: flex;
+        width: 34px;
+        height: 34px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: var(--accent);
+        color: var(--ink);
+      }
+      .mark svg { width: 20px; height: 20px; }
+      h1 { font-size: 24px; margin: 0 0 8px; letter-spacing: -0.02em; }
+      p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0 0 20px; }
+      label {
+        display: block;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      input {
+        width: 100%;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--text);
+        border-radius: 10px;
+        padding: 12px;
+        font-size: 15px;
+        outline: none;
+      }
+      input:focus { border-color: rgba(200, 247, 109, 0.6); }
+      button {
+        width: 100%;
+        margin-top: 16px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--accent);
+        color: var(--ink);
+        font-size: 15px;
+        font-weight: 600;
+        padding: 13px;
+      }
+      .error { color: #fca5a5; font-size: 13px; margin-top: 10px; min-height: 18px; }
+      .hint { color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 22px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark">
+        <span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z" />
+            <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+          </svg>
+        </span>
+        NotaVoz
+      </div>
+
+      <h1>Conectar con tu servidor</h1>
+      <p>Escribe la dirección de tu app desplegada. Solo se guarda en este teléfono.</p>
+
+      <form id="form">
+        <label for="url">Dirección del servidor</label>
+        <input
+          id="url"
+          type="url"
+          inputmode="url"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="https://notavoz.up.railway.app"
+          required
+        />
+        <button type="submit">Guardar y abrir</button>
+        <div class="error" id="error" role="alert"></div>
+      </form>
+
+      <p class="hint">
+        Usa una dirección https. Para cambiar de servidor más adelante, borra los
+        datos de la app desde Ajustes de Android.
+      </p>
+    </main>
+
+    <script>
+      const KEY = "notavoz_server";
+      const input = document.getElementById("url");
+      const error = document.getElementById("error");
+
+      function normalize(value) {
+        return value.trim().replace(/\/+$/, "");
+      }
+
+      function open(url) {
+        // Tell the phone which server may use the microphone.
+        if (window.NotaVozNative) window.NotaVozNative.setServer(url);
+        window.location.replace(url);
+      }
+
+      const saved = localStorage.getItem(KEY);
+      if (saved) open(saved);
+
+      document.getElementById("form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const url = normalize(input.value);
+        if (!/^https:\/\/[^\s/]+\.[^\s]+/i.test(url)) {
+          error.textContent = "Escribe una dirección completa que empiece por https://";
+          return;
+        }
+        error.textContent = "";
+        localStorage.setItem(KEY, url);
+        open(url);
+      });
+    </script>
+  </body>
+</html>
